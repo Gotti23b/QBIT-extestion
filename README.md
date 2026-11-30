@@ -39,14 +39,6 @@ Las acciones que requieren autorización siguen mostrando la confirmación de QB
 Dominios compatibles: `gotti23b.github.io/QBIT`, `qbit.uno` y `www.qbit.uno`.
 
 
-## QBIT Web AI Relay
+## Direct local connection
 
-The Web Bridge can connect QBIT Web to the existing AI provider integration through `wss://api.qbit.uno/ws`.
-
-- QBIT Web creates a short-lived, random relay session.
-- This extension joins the same session and continues using its existing provider-tab automation.
-- The relay forwards messages only; it does not provide an AI model or store provider credentials.
-- The extension still requires an open, signed-in supported provider tab.
-- If the relay is unavailable, QBIT Web retains its direct extension bridge as a compatibility fallback.
-
-The relay service and deployment instructions are maintained in the [QBIT repository](https://github.com/Gotti23b/QBIT/tree/main/api).
+When QBIT Web is open on the same device, the page sends requests directly to the installed extension through its content script and receives the provider response in the same way. No remote relay, `api.qbit.uno`, or separate server is required. The extension continues using signed-in provider tabs such as ChatGPT, Gemini, Claude, and others.
