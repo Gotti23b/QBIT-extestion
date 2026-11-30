@@ -9,6 +9,27 @@
     desktopControlEnabled=!!event.data.enabled;
     chrome.runtime.sendMessage({type:"QBIT_DESKTOP_CONTROL_SET",enabled:desktopControlEnabled}).then(s=>{desktopConnected=!!s?.connected;publishDesktopStatus();}).catch(()=>{desktopConnected=false;publishDesktopStatus();});
   });
+  window.addEventListener("message", event => {
+    if (event.source !== window || event.origin !== location.origin) return;
+    const data = event.data;
+    if (data?.source !== "QBIT_WEB" || data?.type !== "SANDBOX_AI_PROMPT" || typeof data.id !== "string" || typeof data.prompt !== "string") return;
+    chrome.runtime.sendMessage({ type: "QBIT_WEB_AI_PROMPT", message: data.prompt.slice(0, 10000) })
+      .then(result => window.postMessage({
+        source: "QBIT_EXTENSION",
+        type: "SANDBOX_AI_RESULT",
+        id: data.id,
+        ok: !!result?.ok,
+        answer: String(result?.answer || ""),
+        error: result?.error || ""
+      }, location.origin))
+      .catch(error => window.postMessage({
+        source: "QBIT_EXTENSION",
+        type: "SANDBOX_AI_RESULT",
+        id: data.id,
+        ok: false,
+        error: error?.message || "QBIT Extension no pudo consultar la IA."
+      }, location.origin));
+  });
   async function processAIAnswer(answer){
     const original=String(answer||"");if(!desktopControlEnabled)return original;
     const calls=[];
